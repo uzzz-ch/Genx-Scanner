@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uzair GEN-X Scanner | Advanced Final Year Project</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --secondary: #7a00ff;
+            --accent: #ff2bd6;
+            --success: #4dff88;
+            --warning: #ffd166;
+            --danger: #ff3d71;
+            --bg: #03040b;
+            --surface: rgba(255, 255, 255, 0.075);
+            --surface-strong: rgba(255, 255, 255, 0.13);
+            --border: rgba(255, 255, 255, 0.16);
+            --muted: #aeb7c7;
+            --text: #f5fbff;
+            --shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 20% 20%, rgba(122, 0, 255, 0.34), transparent 32%),
+                radial-gradient(circle at 80% 10%, rgba(0, 242, 255, 0.23), transparent 28%),
+                radial-gradient(circle at 50% 80%, rgba(255, 43, 214, 0.18), transparent 34%),
+                linear-gradient(135deg, #02030a 0%, #080922 50%, #02030a 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -4;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 54px 54px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 82%);
+        }
+
+        .bg-visuals,
+        .particles,
+        .orbit-system {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-visuals {
+            z-index: -3;
+        }
+
+        .particles {
+            z-index: -2;
+        }
+
+        .blob {
+            position: absolute;
+            width: 540px;
+            height: 540px;
+            border-radius: 50%;
+            filter: blur(64px);
+            opacity: 0.76;
+            animation: floatBlob 18s ease-in-out infinite alternate;
+        }
+
+        .blob.purple {
+            left: -190px;
+            top: 90px;
+            background: radial-gradient(circle, rgba(122, 0, 255, 0.35), transparent 68%);
+        }
+
+        .blob.blue {
+            right: -150px;
+            top: -120px;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.28), transparent 66%);
+            animation-duration: 15s;
+        }
+
+        .blob.pink {
+            right: 20%;
+            bottom: -260px;
+            background: radial-gradient(circle, rgba(255, 43, 214, 0.22), transparent 68%);
+            animation-duration: 20s;
+        }
+
+        @keyframes floatBlob {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to { transform: translate3d(120px, 90px, 0) scale(1.12); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 16px var(--primary);
+            opacity: 0.5;
+            animation: rise 11s linear infinite;
+        }
+
+        .particle:nth-child(1) { left: 8%; bottom: -8%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 19%; bottom: -12%; animation-delay: 2s; background: var(--accent); }
+        .particle:nth-child(3) { left: 32%; bottom: -9%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 47%; bottom: -10%; animation-delay: 1s; background: var(--secondary); }
+        .particle:nth-child(5) { left: 63%; bottom: -11%; animation-delay: 3s; }
+        .particle:nth-child(6) { left: 79%; bottom: -8%; animation-delay: 5s; background: var(--accent); }
+        .particle:nth-child(7) { left: 91%; bottom: -13%; animation-delay: 6s; }
+
+        @keyframes rise {
+            from { transform: translateY(0) scale(0.6); opacity: 0; }
+            15% { opacity: 0.7; }
+            to { transform: translateY(-112vh) scale(1.7); opacity: 0; }
+        }
+
+        .orbit-system {
+            z-index: -1;
+            display: grid;
+            place-items: center;
+            opacity: 0.2;
+        }
+
+        .orbit {
+            width: min(84vw, 760px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(0, 242, 255, 0.26);
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            animation: orbitSpin 18s linear infinite;
+        }
+
+        .orbit::before,
+        .orbit::after {
+            content: "";
+            position: absolute;
+            inset: 12%;
+            border: 1px solid rgba(255, 43, 214, 0.24);
+            border-radius: 50%;
+            transform: rotateX(70deg);
+        }
+
+        .orbit::after {
+            inset: 24%;
+            border-color: rgba(122, 0, 255, 0.34);
+            transform: rotateY(70deg);
+        }
+
+        @keyframes orbitSpin {
+            to { transform: rotateZ(360deg) rotateX(14deg); }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            z-index: 1000;
+            width: min(1160px, calc(100% - 28px));
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 14px 18px;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 24px;
+            background: rgba(4, 7, 20, 0.72);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+            backdrop-filter: blur(22px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: max-content;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(0,242,255,0.28), rgba(122,0,255,0.3));
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: inset 0 0 18px rgba(255,255,255,0.12), 0 0 30px rgba(0,242,255,0.18);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .brand-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            line-height: 1;
+        }
+
+        .brand-text span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.64rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a,
+        .nav-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 0 12px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: #dfe9ff;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            transition: 0.25s ease;
+            cursor: pointer;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active,
+        .nav-action:hover {
+            border-color: rgba(0,242,255,0.34);
+            background: rgba(0, 242, 255, 0.09);
+            color: white;
+            box-shadow: 0 0 22px rgba(0, 242, 255, 0.13);
+        }
+
+        .nav-action {
+            background: linear-gradient(135deg, rgba(0,242,255,0.22), rgba(122,0,255,0.26));
+        }
+
+        .menu-btn {
+            display: none;
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 14px;
+            color: white;
+            background: rgba(255,255,255,0.08);
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .page-shell {
+            width: min(1180px, calc(100% - 30px));
+            margin: 0 auto;
+            padding: 124px 0 56px;
+        }
+
+        section {
+            scroll-margin-top: 110px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.02fr) minmax(360px, 0.98fr);
+            align-items: center;
+            gap: 34px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border: 1px solid rgba(0,242,255,0.28);
+            border-radius: 999px;
+            color: #bfefff;
+            background: rgba(0,242,255,0.08);
+            box-shadow: 0 0 34px rgba(0,242,255,0.08);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 18px var(--success);
+            animation: pulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            50% { transform: scale(1.6); opacity: 0.42; }
+        }
+
+        h1 {
+            margin-top: 22px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.6rem, 8vw, 5.8rem);
+            line-height: 0.98;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+        }
+
+        .gradient-text {
+            display: inline-block;
+            background: linear-gradient(100deg, var(--primary), white 45%, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0,242,255,0.14));
+        }
+
+        .hero-copy {
+            width: min(690px, 100%);
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: clamp(1rem, 2vw, 1.12rem);
+            line-height: 1.78;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 46px;
+            padding: 0 18px;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 15px;
+            color: white;
+            background: rgba(255,255,255,0.08);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            border-color: rgba(0,242,255,0.42);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28), 0 0 26px rgba(0,242,255,0.12);
+        }
+
+        .btn-primary {
+            color: #001015;
+            border: 0;
+            background: linear-gradient(135deg, var(--primary), #70f7ff);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, rgba(122,0,255,0.38), rgba(255,43,214,0.25));
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 34px;
+        }
+
+        .metric {
+            padding: 17px;
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 22px;
+            background: rgba(255,255,255,0.055);
+            backdrop-filter: blur(16px);
+        }
+
+        .metric strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 1.35rem;
+            margin-bottom: 4px;
+        }
+
+        .metric span {
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .scanner-card-wrap {
+            perspective: 1500px;
+        }
+
+        .scanner-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 650px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 34px;
+            background:
+                linear-gradient(150deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035)),
+                rgba(255,255,255,0.04);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(30px);
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
+        }
+
+        .scanner-card::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            z-index: -1;
+            background: conic-gradient(from 180deg, transparent, rgba(0,242,255,0.34), rgba(255,43,214,0.32), transparent 42%);
+            filter: blur(18px);
+            opacity: 0.42;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            transform: translateZ(28px);
+        }
+
+        .card-title h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.35rem;
+            letter-spacing: 0.4px;
+        }
+
+        .card-title p {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 12px;
+            border: 1px solid rgba(77,255,136,0.26);
+            border-radius: 999px;
+            color: var(--success);
+            background: rgba(77,255,136,0.08);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .scan-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 22px 0 16px;
+            transform: translateZ(38px);
+        }
+
+        .scan-tab {
+            min-height: 45px;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 16px;
+            color: var(--muted);
+            background: rgba(255,255,255,0.06);
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .scan-tab.active {
+            color: white;
+            border-color: rgba(0,242,255,0.4);
+            background: rgba(0,242,255,0.13);
+            box-shadow: inset 0 0 18px rgba(0,242,255,0.08);
+        }
+
+        .drop-zone,
+        .camera-zone {
+            position: relative;
+            min-height: 286px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 1.5px dashed rgba(0,242,255,0.32);
+            border-radius: 26px;
+            background:
+                linear-gradient(rgba(0, 242, 255, 0.045), rgba(122, 0, 255, 0.055)),
+                rgba(255,255,255,0.035);
+            transform: translateZ(52px);
+            transition: 0.25s ease;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragging {
+            border-color: var(--primary);
+            background: rgba(0,242,255,0.085);
+        }
+
+        .camera-zone {
+            display: none;
+            border-style: solid;
+        }
+
+        .scan-frame {
+            position: absolute;
+            inset: 22px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 22px;
+            pointer-events: none;
+        }
+
+        .scan-frame::before,
+        .scan-frame::after {
+            content: "";
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border-color: var(--primary);
+            filter: drop-shadow(0 0 12px rgba(0,242,255,0.7));
+        }
+
+        .scan-frame::before {
+            left: -1px;
+            top: -1px;
+            border-left: 3px solid;
+            border-top: 3px solid;
+            border-radius: 18px 0 0 0;
+        }
+
+        .scan-frame::after {
+            right: -1px;
+            bottom: -1px;
+            border-right: 3px solid;
+            border-bottom: 3px solid;
+            border-radius: 0 0 18px 0;
+        }
+
+        .scanner-line {
+            position: absolute;
+            left: 26px;
+            right: 26px;
+            height: 2px;
+            top: 22%;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            box-shadow: 0 0 18px var(--primary);
+            opacity: 0;
+            animation: scanLine 2.2s ease-in-out infinite;
+        }
+
+        .is-processing .scanner-line,
+        .is-camera-active .scanner-line {
+            opacity: 1;
+        }
+
+        @keyframes scanLine {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(176px); }
+        }
+
+        .upload-ui {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 26px;
+            text-align: center;
+        }
+
+        .upload-icon {
+            width: 74px;
+            height: 74px;
+            display: grid;
+            place-items: center;
+            border-radius: 24px;
+            color: var(--primary);
+            border: 1px solid rgba(0,242,255,0.28);
+            background: rgba(0,242,255,0.08);
+            box-shadow: inset 0 0 24px rgba(0,242,255,0.08), 0 0 38px rgba(0,242,255,0.12);
+        }
+
+        .upload-ui strong {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .upload-ui span {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        #preview-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+            padding: 16px;
+            background: rgba(0,0,0,0.42);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        #camera-reader {
+            width: 100%;
+            min-height: 286px;
+        }
+
+        #camera-reader video {
+            border-radius: 22px;
+        }
+
+        .status-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+            transform: translateZ(64px);
+        }
+
+        #status {
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            border: 1px solid rgba(255,255,255,0.11);
+            border-radius: 15px;
+            color: var(--muted);
+            background: rgba(0,0,0,0.26);
+            font-size: 0.84rem;
+        }
+
+        .status-indicator {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--warning);
+            box-shadow: 0 0 12px var(--warning);
+        }
+
+        .status-success .status-indicator {
+            background: var(--success);
+            box-shadow: 0 0 12px var(--success);
+        }
+
+        .status-error .status-indicator {
+            background: var(--danger);
+            box-shadow: 0 0 12px var(--danger);
+        }
+
+        .mini-tools {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 14px;
+            color: white;
+            background: rgba(255,255,255,0.07);
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: rgba(0,242,255,0.36);
+            color: var(--primary);
+        }
+
+        .result-panel {
+            display: none;
+            margin-top: 18px;
+            transform: translateZ(80px);
+        }
+
+        .result-box {
+            overflow: hidden;
+            border: 1px solid rgba(0,242,255,0.28);
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.35);
+            box-shadow: 0 0 32px rgba(0,242,255,0.12);
+        }
+
+        .result-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.045);
+        }
+
+        .result-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .result-time {
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .data-text {
+            min-height: 66px;
+            max-height: 170px;
+            overflow: auto;
+            padding: 17px;
+            color: #dfffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.93rem;
+            line-height: 1.62;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .smart-output {
+            display: none;
+            margin: 0 16px 15px;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .smart-output a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 16px 17px;
+        }
+
+        .section-head {
+            max-width: 780px;
+            margin: 90px auto 30px;
+            text-align: center;
+        }
+
+        .section-kicker {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section-head h2 {
+            margin-top: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            line-height: 1.05;
+        }
+
+        .section-head p {
+            margin-top: 14px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .feature-card,
+        .timeline-item,
+        .info-card,
+        .history-card {
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 26px;
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+            backdrop-filter: blur(18px);
+        }
+
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 235px;
+            padding: 24px;
+            transform-style: preserve-3d;
+            transition: 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) rotateX(4deg);
+            border-color: rgba(0,242,255,0.28);
+        }
+
+        .feature-card::after {
+            content: "";
+            position: absolute;
+            right: -42px;
+            bottom: -42px;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,242,255,0.18), transparent 68%);
+        }
+
+        .feature-icon {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            color: var(--primary);
+            background: rgba(0,242,255,0.09);
+            border: 1px solid rgba(0,242,255,0.22);
+            font-size: 1.35rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3,
+        .timeline-item h3,
+        .info-card h3,
+        .history-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.02rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p,
+        .timeline-item p,
+        .info-card p,
+        .history-card p {
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 0.92rem;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            counter-reset: step;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 24px;
+        }
+
+        .timeline-item::before {
+            counter-increment: step;
+            content: "0" counter(step);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 18px;
+            border-radius: 15px;
+            color: #001015;
+            background: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .info-card,
+        .history-card {
+            padding: 26px;
+        }
+
+        .project-list {
+            display: grid;
+            gap: 13px;
+            margin-top: 20px;
+        }
+
+        .project-list li {
+            display: grid;
+            grid-template-columns: 142px 1fr;
+            gap: 14px;
+            padding: 13px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 17px;
+            background: rgba(255,255,255,0.045);
+            list-style: none;
+        }
+
+        .project-list strong {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.74rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .history-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 17px;
+            max-height: 300px;
+            overflow: auto;
+        }
+
+        .history-empty {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 18px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .history-item {
+            display: grid;
+            gap: 6px;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        .history-item strong {
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-item span {
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+
+        .footer {
+            margin-top: 70px;
+            padding: 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 28px;
+            background: rgba(255,255,255,0.05);
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 3000;
+            min-width: 240px;
+            max-width: min(420px, calc(100vw - 44px));
+            padding: 15px 17px;
+            border: 1px solid rgba(0,242,255,0.28);
+            border-radius: 17px;
+            color: white;
+            background: rgba(5, 9, 24, 0.88);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            transform: translateY(30px);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.25s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.76);
+            backdrop-filter: blur(14px);
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(560px, 100%);
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 28px;
+            background:
+                linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.045)),
+                #090b18;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .modal-top h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            border: 0;
+            color: white;
+            background: transparent;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-content p,
+        .modal-content li {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .modal-content ul {
+            padding-left: 19px;
+        }
+
+        @media (max-width: 980px) {
+            .hero,
+            .project-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-grid,
+            .timeline {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .scanner-card {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 740px) {
+            .navbar {
+                align-items: flex-start;
+                border-radius: 20px;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: calc(100% + 10px);
+                left: 0;
+                right: 0;
+                display: none;
+                padding: 14px;
+                border: 1px solid rgba(255,255,255,0.13);
+                border-radius: 20px;
+                background: rgba(4, 7, 20, 0.94);
+                backdrop-filter: blur(22px);
+            }
+
+            .nav-links.open {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-links li,
+            .nav-links a {
+                width: 100%;
+            }
+
+            .nav-links a,
+            .nav-action {
+                justify-content: center;
+            }
+
+            .page-shell {
+                width: min(100% - 22px, 1180px);
+                padding-top: 112px;
+            }
+
+            .hero {
+                min-height: auto;
+                padding-top: 46px;
+            }
+
+            .metrics,
+            .feature-grid,
+            .timeline,
+            .scan-tabs,
+            .status-row {
+                grid-template-columns: 1fr;
+            }
+
+            .project-list li {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .scanner-card {
+                padding: 17px;
+                border-radius: 26px;
+            }
+
+            .card-top,
+            .result-head {
+                flex-direction: column;
+            }
+
+            .drop-zone,
+            .camera-zone {
+                min-height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-visuals" aria-hidden="true">
+        <div class="blob purple"></div>
+        <div class="blob blue"></div>
+        <div class="blob pink"></div>
+    </div>
+    <div class="particles" aria-hidden="true">
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+    </div>
+    <div class="orbit-system" aria-hidden="true">
+        <div class="orbit"></div>
+    </div>
+
+    <nav class="navbar">
+        <a class="brand" href="#home" aria-label="Uzair GEN-X home">
+            <span class="brand-mark">GX</span>
+            <span class="brand-text">UZAIR GEN-X <span>Scanner Intelligence</span></span>
+        </a>
+        <button class="menu-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a class="active" href="#home">Home</a></li>
+            <li><a href="#scanner">Scanner</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#workflow">Workflow</a></li>
+            <li><a href="#project">Project</a></li>
+            <li><button class="nav-action" type="button" data-modal="support-modal">Support</button></li>
+        </ul>
+    </nav>
+
+    <div class="page-shell">
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <span class="eyebrow"><span class="pulse-dot"></span> Final Year Project Advanced Edition</span>
+                <h1>AI Code <span class="gradient-text">Scanner</span> 3D</h1>
+                <p class="hero-copy">
+                    A futuristic QR and barcode scanner built with modern glassmorphism, 3D motion,
+                    smart output detection, camera mode, image upload mode, and scan history for
+                    professional project presentation.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#scanner">Start Scanning</a>
+                    <button class="btn btn-secondary" type="button" data-modal="about-modal">Project Details</button>
+                    <a class="btn" href="#features">Explore Features</a>
+                </div>
+                <div class="metrics" aria-label="Project highlights">
+                    <div class="metric">
+                        <strong>2-in-1</strong>
+                        <span>Image + Camera</span>
+                    </div>
+                    <div class="metric">
+                        <strong>3D UI</strong>
+                        <span>Interactive Effects</span>
+                    </div>
+                    <div class="metric">
+                        <strong>Smart</strong>
+                        <span>Readable Output</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scanner-card-wrap" id="scanner">
+                <article class="scanner-card" id="scanner-card">
+                    <div class="card-top">
+                        <div class="card-title">
+                            <h2>Neural Scan Console</h2>
+                            <p>Upload an image or scan live from camera.</p>
+                        </div>
+                        <span class="chip"><span class="pulse-dot"></span> ENGINE READY</span>
+                    </div>
+
+                    <div class="scan-tabs" role="tablist" aria-label="Scanner mode">
+                        <button class="scan-tab active" id="upload-tab" type="button" role="tab" aria-selected="true">Image Upload</button>
+                        <button class="scan-tab" id="camera-tab" type="button" role="tab" aria-selected="false">Live Camera</button>
+                    </div>
+
+                    <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Upload barcode or QR image">
+                        <img id="preview-img" alt="Uploaded preview">
+                        <div class="scan-frame"></div>
+                        <div class="scanner-line"></div>
+                        <div class="upload-ui" id="upload-ui">
+                            <div class="upload-icon">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <strong>Drop QR / Barcode Image</strong>
+                            <span>Supports QR, EAN, Code 128, Data Matrix and more</span>
+                        </div>
+                    </div>
+
+                    <div class="camera-zone" id="camera-zone">
+                        <div id="camera-reader"></div>
+                        <div class="scan-frame"></div>
+                        <div class="scanner-line"></div>
+                    </div>
+
+                    <input type="file" id="file-input" accept="image/*">
+
+                    <div class="status-row">
+                        <div id="status">
+                            <span class="status-indicator"></span>
+                            <span id="status-text">Waiting for input. Choose upload or live camera.</span>
+                        </div>
+                        <div class="mini-tools">
+                            <button class="icon-btn" type="button" id="clear-btn" title="Reset scanner">↺</button>
+                            <button class="icon-btn" type="button" id="history-jump" title="View history">⌁</button>
+                        </div>
+                    </div>
+
+                    <div class="result-panel" id="result-panel">
+                        <div class="result-box">
+                            <div class="result-head">
+                                <span class="result-type" id="result-type">Decoded Data</span>
+                                <span class="result-time" id="result-time"></span>
+                            </div>
+                            <div id="result-text" class="data-text"></div>
+                            <div class="smart-output" id="smart-output"></div>
+                            <div class="result-actions">
+                                <button class="btn btn-primary" type="button" id="copy-btn">Copy Result</button>
+                                <button class="btn" type="button" id="download-btn">Download TXT</button>
+                                <button class="btn" type="button" id="open-btn">Open Link</button>
+                                <button class="btn" type="button" id="share-btn">Share</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="features">
+            <div class="section-head">
+                <span class="section-kicker">Advanced Details</span>
+                <h2>Features That Make The Project Stand Out</h2>
+                <p>Designed for a strong college presentation with practical scanning, a professional interface, and clear user output.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <div class="feature-icon">◇</div>
+                    <h3>Smart Output Detection</h3>
+                    <p>Automatically recognizes links, email addresses, phone numbers, Wi-Fi text, and plain decoded data.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">◈</div>
+                    <h3>3D Glass Interface</h3>
+                    <p>Mouse-responsive scanner card, glowing scan line, particles, gradients, and cyber-style visual depth.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">⌁</div>
+                    <h3>Scan History</h3>
+                    <p>Keeps recent successful scans in the browser so results can be reviewed again during demonstration.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">▣</div>
+                    <h3>Dual Scan Modes</h3>
+                    <p>Works with uploaded images and live camera scanning using the HTML5 QR Code scanner engine.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">⇪</div>
+                    <h3>Export & Share</h3>
+                    <p>Copy decoded data, download a text report, open detected URLs, or share using supported browsers.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">◎</div>
+                    <h3>Responsive Layout</h3>
+                    <p>Adjusted spacing, mobile navigation, readable result boxes, and clean presentation on any screen size.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="workflow">
+            <div class="section-head">
+                <span class="section-kicker">How It Works</span>
+                <h2>Simple Scanning Workflow</h2>
+                <p>The project focuses on clear input, accurate decoding, and usable results.</p>
+            </div>
+            <div class="timeline">
+                <article class="timeline-item">
+                    <h3>Select Mode</h3>
+                    <p>Choose image upload for stored files or live camera mode for real-time QR and barcode scanning.</p>
+                </article>
+                <article class="timeline-item">
+                    <h3>Analyze Code</h3>
+                    <p>The scanner engine reads the image frame and extracts encoded data from supported code formats.</p>
+                </article>
+                <article class="timeline-item">
+                    <h3>Format Output</h3>
+                    <p>The decoded value is classified into link, email, phone, Wi-Fi, or general text for better usability.</p>
+                </article>
+                <article class="timeline-item">
+                    <h3>Save Result</h3>
+                    <p>Successful scans can be copied, opened, downloaded, shared, and reviewed later from history.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="project">
+            <div class="section-head">
+                <span class="section-kicker">Project Profile</span>
+                <h2>Final Year Presentation Details</h2>
+                <p>Organized information section for viva, demonstration, and project documentation.</p>
+            </div>
+            <div class="project-grid">
+                <article class="info-card">
+                    <h3>Creator & Academic Info</h3>
+                    <p>This scanner is presented as a modern web development final year project with an improved professional interface.</p>
+                    <ul class="project-list">
+                        <li><strong>Developer</strong><span>Muhammad Uzair</span></li>
+                        <li><strong>College</strong><span>GCT Allama Iqbal Town Lahore</span></li>
+                        <li><strong>Teacher</strong><span>Mr. Umar Bhatti</span></li>
+                        <li><strong>Course</strong><span>Web Development: HTML, CSS, JavaScript</span></li>
+                        <li><strong>Project Type</strong><span>Final Year College Project</span></li>
+                    </ul>
+                </article>
+
+                <article class="history-card">
+                    <h3>Recent Scan History</h3>
+                    <p>Click any saved item to reload it into the result panel.</p>
+                    <div id="history-list" class="history-list"></div>
+                    <div id="history-empty" class="history-empty">No scan history yet.</div>
+                    <button class="btn" type="button" id="clear-history" style="margin-top:16px;">Clear History</button>
+                </article>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <strong>Uzair GEN-X Scanner</strong> — Advanced UI, 3D effects, smart output, and improved navigation for final year demonstration.
+        </footer>
+    </div>
+
+    <div class="modal" id="about-modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-top">
+                <h3>About Project</h3>
+                <button class="close-modal" type="button" aria-label="Close modal">×</button>
+            </div>
+            <p>
+                GEN-X Scanner is a browser-based QR and barcode scanning application. It uses HTML,
+                CSS, JavaScript, and the html5-qrcode library to decode codes from uploaded images or
+                live camera input. The upgraded version adds a professional interface, better output
+                formatting, history, responsive navigation, and 3D visual effects.
+            </p>
+        </div>
+    </div>
+
+    <div class="modal" id="support-modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-top">
+                <h3>Support</h3>
+                <button class="close-modal" type="button" aria-label="Close modal">×</button>
+            </div>
+            <ul>
+                <li>Email: abc@email.com</li>
+                <li>Availability: 24/7 technical support for students</li>
+                <li>Tip: Use a sharp, well-lit image for best barcode recognition.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const scannerCard = document.getElementById('scanner-card');
+        const dropZone = document.getElementById('drop-zone');
+        const cameraZone = document.getElementById('camera-zone');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const uploadUI = document.getElementById('upload-ui');
+        const statusBox = document.getElementById('status');
+        const statusText = document.getElementById('status-text');
+        const resultPanel = document.getElementById('result-panel');
+        const resultText = document.getElementById('result-text');
+        const resultType = document.getElementById('result-type');
+        const resultTime = document.getElementById('result-time');
+        const smartOutput = document.getElementById('smart-output');
+        const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const openBtn = document.getElementById('open-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const uploadTab = document.getElementById('upload-tab');
+        const cameraTab = document.getElementById('camera-tab');
+        const menuBtn = document.getElementById('menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        const historyList = document.getElementById('history-list');
+        const historyEmpty = document.getElementById('history-empty');
+        const clearHistoryBtn = document.getElementById('clear-history');
+        const historyJump = document.getElementById('history-jump');
+        const toast = document.getElementById('toast');
+
+        const scanFileEngine = new Html5Qrcode('drop-zone', false);
+        const cameraEngine = new Html5Qrcode('camera-reader', false);
+        let currentResult = '';
+        let currentMeta = null;
+        let cameraActive = false;
+        let toastTimer;
+
+        const historyKey = 'genx-scan-history-v2';
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        function setStatus(message, type = 'idle') {
+            statusText.textContent = message;
+            statusBox.classList.remove('status-success', 'status-error');
+            if (type === 'success') statusBox.classList.add('status-success');
+            if (type === 'error') statusBox.classList.add('status-error');
+        }
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(historyKey)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistoryItem(value, meta) {
+            const history = getHistory().filter(item => item.value !== value);
+            history.unshift({
+                value,
+                type: meta.label,
+                time: new Date().toISOString()
+            });
+            localStorage.setItem(historyKey, JSON.stringify(history.slice(0, 8)));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            historyList.innerHTML = '';
+            historyEmpty.style.display = history.length ? 'none' : 'block';
+
+            history.forEach(item => {
+                const button = document.createElement('button');
+                button.className = 'history-item';
+                button.type = 'button';
+                button.innerHTML = `
+                    <strong>${escapeHtml(item.value)}</strong>
+                    <span>${escapeHtml(item.type)} · ${new Date(item.time).toLocaleString()}</span>
+                `;
+                button.addEventListener('click', () => showResult(item.value, true));
+                historyList.appendChild(button);
+            });
+        }
+
+        function escapeHtml(value) {
+            return value.replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char]));
+        }
+
+        function detectResult(value) {
+            const trimmed = value.trim();
+            const urlPattern = /^(https?:\/\/|www\.)[\w.-]+\.[a-z]{2,}.*$/i;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const phonePattern = /^(\+?\d[\d\s().-]{6,}\d)$/;
+            const wifiPattern = /^WIFI:/i;
+
+            if (urlPattern.test(trimmed)) {
+                const href = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+                return {
+                    label: 'Detected URL',
+                    action: 'open',
+                    html: `Safe link detected: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`,
+                    href
+                };
+            }
+
+            if (emailPattern.test(trimmed)) {
+                return {
+                    label: 'Email Address',
+                    action: 'email',
+                    html: `Email detected: <a href="mailto:${escapeHtml(trimmed)}">${escapeHtml(trimmed)}</a>`,
+                    href: `mailto:${trimmed}`
+                };
+            }
+
+            if (phonePattern.test(trimmed)) {
+                const phoneHref = trimmed.replace(/[^\d+]/g, '');
+                return {
+                    label: 'Phone Number',
+                    action: 'phone',
+                    html: `Phone number detected: <a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(trimmed)}</a>`,
+                    href: `tel:${phoneHref}`
+                };
+            }
+
+            if (wifiPattern.test(trimmed)) {
+                return {
+                    label: 'Wi-Fi QR Data',
+                    action: 'wifi',
+                    html: 'Wi-Fi QR format detected. Copy the result to configure network details safely.',
+                    href: ''
+                };
+            }
+
+            return {
+                label: 'Decoded Text',
+                action: 'text',
+                html: 'Plain text decoded successfully. Copy, download, or share the result.',
+                href: ''
+            };
+        }
+
+        function showResult(value, fromHistory = false) {
+            currentResult = value;
+            currentMeta = detectResult(value);
+            resultText.textContent = value;
+            resultType.textContent = currentMeta.label;
+            resultTime.textContent = new Date().toLocaleString();
+            smartOutput.innerHTML = currentMeta.html;
+            smartOutput.style.display = 'block';
+            openBtn.style.display = currentMeta.href && currentMeta.action === 'open' ? 'inline-flex' : 'none';
+            resultPanel.style.display = 'block';
+            setStatus(fromHistory ? 'History result loaded successfully.' : 'Scan successful. Output is ready.', 'success');
+            if (!fromHistory) saveHistoryItem(value, currentMeta);
+        }
+
+        async function processFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                setStatus('Please choose a valid image file.', 'error');
+                showToast('Invalid file type');
+                return;
+            }
+
+            dropZone.classList.add('is-processing');
+            setStatus('Analyzing image data. Please wait...');
+
+            const reader = new FileReader();
+            reader.onload = event => {
+                previewImg.src = event.target.result;
+                previewImg.style.display = 'block';
+                uploadUI.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+
+            try {
+                const decodedText = await scanFileEngine.scanFile(file, false);
+                showResult(decodedText);
+            } catch {
+                setStatus('No QR or barcode detected. Try a clearer image.', 'error');
+                showToast('No code detected');
+            } finally {
+                dropZone.classList.remove('is-processing', 'dragging');
+            }
+        }
+
+        async function startCamera() {
+            if (cameraActive) return;
+            setStatus('Requesting camera permission...');
+            cameraZone.classList.add('is-camera-active');
+
+            try {
+                await cameraEngine.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 240, height: 240 } },
+                    decodedText => {
+                        showResult(decodedText);
+                        showToast('Live scan detected');
+                    },
+                    () => {}
+                );
+                cameraActive = true;
+                setStatus('Camera is active. Place a QR or barcode inside the frame.');
+            } catch {
+                cameraZone.classList.remove('is-camera-active');
+                setStatus('Camera could not start. Check permission or use image upload.', 'error');
+            }
+        }
+
+        async function stopCamera() {
+            if (!cameraActive) return;
+            try {
+                await cameraEngine.stop();
+                cameraEngine.clear();
+            } catch {
+                // Camera may already be stopped by the browser.
+            } finally {
+                cameraActive = false;
+                cameraZone.classList.remove('is-camera-active');
+            }
+        }
+
+        async function switchMode(mode) {
+            const cameraMode = mode === 'camera';
+            uploadTab.classList.toggle('active', !cameraMode);
+            cameraTab.classList.toggle('active', cameraMode);
+            uploadTab.setAttribute('aria-selected', String(!cameraMode));
+            cameraTab.setAttribute('aria-selected', String(cameraMode));
+            dropZone.style.display = cameraMode ? 'none' : 'grid';
+            cameraZone.style.display = cameraMode ? 'grid' : 'none';
+
+            if (cameraMode) {
+                await startCamera();
+            } else {
+                await stopCamera();
+                setStatus('Upload mode ready. Drag an image or click the panel.');
+            }
+        }
+
+        function resetScanner() {
+            previewImg.removeAttribute('src');
+            previewImg.style.display = 'none';
+            uploadUI.style.display = 'flex';
+            resultPanel.style.display = 'none';
+            smartOutput.style.display = 'none';
+            fileInput.value = '';
+            currentResult = '';
+            currentMeta = null;
+            setStatus('Scanner reset. Choose a new image or camera scan.');
+        }
+
+        async function copyResult() {
+            if (!currentResult) return showToast('No result to copy');
+            await navigator.clipboard.writeText(currentResult);
+            showToast('Result copied to clipboard');
+        }
+
+        function downloadResult() {
+            if (!currentResult) return showToast('No result to download');
+            const report = [
+                'Uzair GEN-X Scanner Result',
+                '==========================',
+                `Type: ${currentMeta.label}`,
+                `Time: ${new Date().toLocaleString()}`,
+                '',
+                currentResult
+            ].join('\n');
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `genx-scan-${Date.now()}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            showToast('Text report downloaded');
+        }
+
+        function openResult() {
+            if (!currentMeta?.href) return showToast('No link detected');
+            window.open(currentMeta.href, '_blank', 'noopener,noreferrer');
+        }
+
+        async function shareResult() {
+            if (!currentResult) return showToast('No result to share');
+            if (navigator.share) {
+                await navigator.share({
+                    title: 'GEN-X Scanner Result',
+                    text: currentResult
+                });
+            } else {
+                await copyResult();
+                showToast('Sharing unavailable, result copied instead');
+            }
+        }
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fileInput.click();
+            }
+        });
+        fileInput.addEventListener('change', event => processFile(event.target.files[0]));
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, event => {
+                event.preventDefault();
+                dropZone.classList.add('dragging');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, event => {
+                event.preventDefault();
+                dropZone.classList.remove('dragging');
+            });
+        });
+
+        dropZone.addEventListener('drop', event => processFile(event.dataTransfer.files[0]));
+
+        uploadTab.addEventListener('click', () => switchMode('upload'));
+        cameraTab.addEventListener('click', () => switchMode('camera'));
+        copyBtn.addEventListener('click', copyResult);
+        downloadBtn.addEventListener('click', downloadResult);
+        openBtn.addEventListener('click', openResult);
+        shareBtn.addEventListener('click', shareResult);
+        clearBtn.addEventListener('click', resetScanner);
+        historyJump.addEventListener('click', () => document.getElementById('project').scrollIntoView({ behavior: 'smooth' }));
+        clearHistoryBtn.addEventListener('click', () => {
+            localStorage.removeItem(historyKey);
+            renderHistory();
+            showToast('History cleared');
+        });
+
+        menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+        navLinks.addEventListener('click', event => {
+            if (event.target.matches('a')) {
+                navLinks.classList.remove('open');
+            }
+        });
+
+        document.querySelectorAll('[data-modal]').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const modal = document.getElementById(trigger.dataset.modal);
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+            });
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal || event.target.classList.contains('close-modal')) {
+                    modal.classList.remove('open');
+                    modal.setAttribute('aria-hidden', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.open').forEach(modal => {
+                    modal.classList.remove('open');
+                    modal.setAttribute('aria-hidden', 'true');
+                });
+            }
+        });
+
+        document.addEventListener('mousemove', event => {
+            if (window.matchMedia('(max-width: 980px)').matches) return;
+            const rect = scannerCard.getBoundingClientRect();
+            const cardCenterX = rect.left + rect.width / 2;
+            const cardCenterY = rect.top + rect.height / 2;
+            const rotateY = (event.clientX - cardCenterX) / 35;
+            const rotateX = (cardCenterY - event.clientY) / 35;
+            scannerCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        scannerCard.addEventListener('mouseleave', () => {
+            scannerCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        const sections = [...document.querySelectorAll('section[id]')];
+        const navAnchors = [...document.querySelectorAll('.nav-links a')];
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                navAnchors.forEach(anchor => {
+                    anchor.classList.toggle('active', anchor.getAttribute('href') === `#${entry.target.id}`);
+                });
+            });
+        }, { threshold: 0.35 });
+
+        sections.forEach(section => observer.observe(section));
+        renderHistory();
+        setStatus('System online. Choose a scan mode to begin.');
+    </script>
+</body>
+</html>
